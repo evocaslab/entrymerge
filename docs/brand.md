@@ -2,8 +2,8 @@
 
 entrymerge is a command-line tool of EvoCASLab, written as the plain lower-case word **entrymerge** (registry package
 name `evocaslab-entrymerge`). Colours, name and tagline live in [`brand/brand.yaml`](../brand/brand.yaml); no other
-file defines them. The logo is a letter mark that brandforge draws from
-the same file; the files are in [`brand/generated/`](../brand/generated/manifest.json).
+file defines them. The mark is two lines that join into one, drawn
+in [`brand/masters/`](../brand/masters/); brandforge builds the rest from it. The files are in [`brand/generated/`](../brand/generated/manifest.json).
 
 ## Audience
 
