@@ -1,0 +1,46 @@
+[project]
+name = "evocaslab-entrymerge"
+version = "0.2.0"
+description = "Git merge drivers that merge YAML lists entry by entry and keep generated files out of conflicts."
+readme = "README.registry.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE", "LICENSE-APACHE", "LICENSE-MIT"]
+authors = [{ name = "EvoCASLab" }]
+requires-python = ">=3.13"
+dependencies = ["pyyaml>=6", "typer>=0.15"]
+
+[project.urls]
+Repository = "https://github.com/evocaslab/entrymerge"
+
+[project.scripts]
+entrymerge = "entrymerge.cli:main"
+evocaslab-entrymerge = "entrymerge.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "basedpyright>=1.37.1"]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "entrymerge"
+source-exclude = ["brand/**"]  # name and logo are not licensed for redistribution (TRADEMARKS.md)
+
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 119
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "PT", "S"]
+ignore = ["PLR0913", "PLR0917", "S603", "S607"]  # a git driver takes git's positional arguments
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+include = ["src", "tests"]
