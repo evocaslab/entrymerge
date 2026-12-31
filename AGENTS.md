@@ -13,3 +13,11 @@ what is specific to entrymerge (library); HQ's `practices/` hold the general rul
 - The command stays a small Python program, not Rust: it is a few hundred lines that git starts a few times a merge.
 - A change of merge behaviour bumps the version in `pyproject.toml` and `src/entrymerge/__init__.py` and gets a
   `CHANGELOG.md` line: consumers pin a commit.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `22423476c8e5c214a1feea8552c90e51ed46ccc4`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show 22423476c8e5c214a1feea8552c90e51ed46ccc4:docs/backlog/<id>.md`. Practice: `tasks-in-hq` in HQ's
+`practices/` (no link: HQ is private and this file may be public).

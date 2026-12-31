@@ -52,3 +52,12 @@ repos:
     # Every check. The hook skips `boundaries`, which its environment cannot run; the pytest hook above runs that test.
     hooks:
     -   id: dossier
+- repo: local
+  hooks:
+    - id: no-backlog-files
+      # Items live in the backlog hub: no docs/backlog item file in a commit.
+      name: no backlog item files
+      entry: tierline backlog-files
+      language: python
+      additional_dependencies: ["evocaslab-tierline==0.6.0"]
+      files: ^docs/backlog/B-[^/]*\.md$
