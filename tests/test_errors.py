@@ -59,7 +59,8 @@ def test_a_wrong_setup_is_an_error_not_a_conflict(tmp_path: Path) -> None:
     paths = files(tmp_path, LIST, LIST, LIST)
     for args in (["generated", "--region", "nothing"], ["driver", "--no-such-option"], ["no-such-command"]):
         done = subprocess.run([*COMMAND, *args, *paths], capture_output=True, check=False)
-        assert done.returncode > 128, args
+        assert done.returncode == 129, args
+    assert subprocess.run([*COMMAND, "driver"], capture_output=True, check=False).returncode == 129
     assert subprocess.run([*COMMAND, "--version"], capture_output=True, check=False).returncode == 0
 
 

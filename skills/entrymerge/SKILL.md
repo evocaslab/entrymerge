@@ -11,5 +11,5 @@ Git calls the drivers during a merge or rebase; you only set them up, once per c
 2. Run `evocaslab-entrymerge agent-help` for the exact `git config` and `.gitattributes` lines.
 3. A generated file (or region) is rebuilt after the merge by the repo's own command; the driver does not rebuild it.
 
-Exit codes: 0 merged, 1 conflict markers left (resolve them by hand), 2 wrong usage. `--json` prints an object with
-`schema_version`.
+Exit codes: 0 merged, 1 conflict markers left (resolve them by hand), 129 an error or wrong usage (git stops the
+merge). `--json` prints an object with `schema_version`.

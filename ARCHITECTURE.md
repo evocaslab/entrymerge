@@ -1,7 +1,8 @@
 # Architecture
 
 One command that git starts during a merge. It reads three files (base, ours, theirs), writes the result into ours and
-exits 0 (merged) or 1 (conflict). It keeps no state and uses no network.
+exits 0 (merged), 1 (conflict) or 129 (an error or wrong usage, so git stops the merge). It keeps no state and uses no
+network.
 
 ```mermaid
 flowchart LR
