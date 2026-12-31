@@ -20,8 +20,9 @@ Checked on 2026-12-31.
 | [Weave](https://github.com/Ataraxy-Labs/weave) | Functions, classes and keys as units, with a preview of the merge | You want one driver for code and keys. We found no option in its README to match list entries by a key |
 | [merge-drivers-cli](https://github.com/charpeni/merge-drivers-cli) | Installing merge drivers for a team from one config file | You need a way to set drivers up, not the drivers. It can be used together with `entrymerge` |
 | git's [`union`](https://git-scm.com/docs/gitattributes) driver | Nothing to install | The file is a plain list of lines. In a structured file a changed value appears twice |
-| A YAML round-trip script | Any YAML shape | Comments and layout do not matter. They often hold the reason for a setting |
-| `merge=ours` | Fully generated files | No line of the file is written by hand |
+
+Two ways need no other tool. A script that loads and rewrites the YAML takes any shape, when comments and layout do not
+matter; they often hold the reason for a setting. `merge=ours` is enough for a file with no line written by hand.
 
 Use them together: Mergiraf for code, `entrymerge` for the list files, each set by its own line in `.gitattributes`.
 
