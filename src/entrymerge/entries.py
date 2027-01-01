@@ -53,7 +53,7 @@ def _loaded_id(text: str) -> str | None:
         value = yaml.safe_load(text)
     except (yaml.YAMLError, ValueError):
         return None
-    return None if isinstance(value, (list, dict, set)) else str(value)
+    return None if text.startswith(("|", ">")) or isinstance(value, (list, dict, set)) else str(value)
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ class Shape:
     @property
     def item(self) -> re.Pattern[str]:
         """Return the pattern of the first line of an entry; a comment after the id is not part of the id."""
-        return re.compile(rf"^(?P<indent> *)- {re.escape(self.id_key)}:[ \t]*(?P<id>{_SCALAR})(?:[ \t]+#.*|[ \t]*)$")
+        return re.compile(rf"^(?P<indent> *)- {re.escape(self.id_key)}:[ \t]+(?P<id>{_SCALAR})(?:[ \t]+#.*|[ \t]*)$")
 
 
 @dataclass(frozen=True)
@@ -255,8 +255,8 @@ def _merge_layouts(base: Layout, ours: Layout, theirs: Layout, shape: Shape, mar
         conflicts.append("header")
     for ident in _order(base.entries, ours.entries, theirs.entries):
         block, conflict = _decide(ident, base.entries, ours.entries, theirs.entries)
-        if conflict and ident in ours.entries and ident in theirs.entries:
-            sides = (base.entries.get(ident, ""), ours.entries[ident], theirs.entries[ident])
+        if conflict and ident in base.entries and ident in ours.entries and ident in theirs.entries:
+            sides = (base.entries[ident], ours.entries[ident], theirs.entries[ident])
             if (block := _merge_entry(*sides, shape)) is not None:
                 conflict = False
         if conflict:

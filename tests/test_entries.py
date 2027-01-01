@@ -92,6 +92,32 @@ def test_one_id_added_on_both_sides_is_never_kept_twice() -> None:
     assert merged(doc(A, C), doc(A, C), doc(A, noted)) == doc(A, noted)
 
 
+def test_one_id_added_on_both_sides_with_different_keys_is_a_conflict() -> None:
+    ours = doc(A, "  - id: b\n    owner: alice\n")
+    theirs = doc(A, "  - id: b\n    disabled: true\n")
+    result = merge(doc(A), ours, theirs, SHAPE)
+    assert result is not None
+    assert result.conflicts == ["b"]
+    assert "<<<<<<< ours\n" in result.text
+
+
+@pytest.mark.parametrize("indicator", ["|", "|-", ">", ">-"])
+def test_block_scalar_id_is_not_handled(indicator: str) -> None:
+    base = f"items:\n  - id: {indicator}\n      foo\n    owner: team\n"
+    ours = f"items:\n  - id: {indicator}\n      bar\n    owner: team\n"
+    theirs = f"items:\n  - id: {indicator}\n      foo\n    owner: solo\n"
+    assert parse(base, SHAPE) is None
+    assert merge(base, ours, theirs, SHAPE) is None
+
+
+def test_plain_strings_without_space_after_colon_are_not_entries() -> None:
+    base = "items:\n  - id:0\n"
+    ours = "items:\n  - id:0\n  - id:1\n"
+    theirs = "items:\n  - id:0\n  - id:0x1\n"
+    assert parse(base, SHAPE) is None
+    assert merge(base, ours, theirs, SHAPE) is None
+
+
 def test_the_list_and_key_are_configurable() -> None:
     shape = Shape("repos", "url")
     text = "repos:\n  - url: https://x/a.git\n    branch: main\n"
