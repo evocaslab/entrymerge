@@ -7,11 +7,13 @@ import resource
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 import pytest
 
 from entrymerge import run_generated
-from entrymerge.textmerge import merge_file
+from entrymerge.cli import main
+from entrymerge.textmerge import merge_file, merge_text
 
 COMMAND = [sys.executable, "-c", "from entrymerge.cli import main; main()"]
 LIST = "items:\n" + "".join(f"  - id: entry-{n}\n    text: some words to fill the file\n" for n in range(60))
@@ -126,3 +128,31 @@ def test_a_region_on_one_line_inside_another_is_left_to_git(tmp_path: Path) -> N
     assert "plain merge" in line
     assert code in {0, 1}
     assert "their b" in mine.read_text()
+
+
+def test_127_or_more_conflicts_in_git_merge_file_is_a_conflict_not_an_error(tmp_path: Path) -> None:
+    def text(tag: str) -> str:
+        return "".join(f"a {n}\nb {n}\nc {n}\n{tag} {n}\n" for n in range(130))
+
+    base, ours, theirs = files(tmp_path, text("base"), text("ours"), text("theirs"))
+    merged, clean = merge_text(text("base"), text("ours"), text("theirs"))
+    assert clean is False
+    assert "<<<<<<< ours\n" in merged
+    assert merge_file(base, ours, theirs) == 1
+    assert "<<<<<<< ours\n" in ours.read_text()
+
+
+def test_unexpected_exception_in_main_exits_129(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base, ours, theirs = files(tmp_path, LIST, LIST, LIST)
+
+    def boom(*_args: object, **_kwargs: object) -> NoReturn:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("entrymerge.cli.run_driver", boom)
+    monkeypatch.setattr(sys, "argv", ["entrymerge", "driver", str(base), str(ours), str(theirs)])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 129
+    assert "entrymerge: error, nothing merged:" in capsys.readouterr().err

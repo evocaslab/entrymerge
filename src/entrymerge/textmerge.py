@@ -10,7 +10,7 @@ from typing import Final
 
 ERROR: Final = 129  # the exit code of a failed driver: git reads 1 to 128 as a conflict
 _BINARY_LOOK: Final = 8000  # where git looks for the zero byte of a binary file
-_GIT_ERROR = 127  # git merge-file exits with the number of conflicts, capped below this; an error is above it
+_GIT_ERROR = 128  # git merge-file exits with the number of conflicts, capped at 127; an error is 128 or above
 
 
 def _line_end(text: str) -> str | None:
