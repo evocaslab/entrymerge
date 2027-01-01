@@ -59,7 +59,9 @@ def test_a_region_without_its_end_keeps_the_text_after_it(tmp_path: Path, side: 
 def test_a_region_whose_end_is_lost_before_the_next_region_keeps_the_text_between(tmp_path: Path) -> None:
     text = doc("x\n", "0\n", outro="between\n") + doc("", "1\n")
     base, ours, theirs = files(tmp_path, text, text, text.replace(END, "", 1))
-    _ = run_generated(base, ours, theirs, REGION)
+    code, line = run_generated(base, ours, theirs, REGION)
+    assert code == 0
+    assert "plain merge" in line
     assert "between\n" in ours.read_text()
 
 
@@ -76,7 +78,9 @@ def test_a_merge_that_leaves_a_region_open_is_done_as_text(tmp_path: Path) -> No
 def test_an_end_marker_that_contains_the_start_marker_keeps_each_body_in_its_region(tmp_path: Path) -> None:
     text = "# gen\n1\n# gen end\ntext\n# gen\n2\n# gen end\n"
     base, ours, theirs = files(tmp_path, text, text, text + "theirs\n")
-    assert run_generated(base, ours, theirs, [("# gen", "# gen end")])[0] == 0
+    code, line = run_generated(base, ours, theirs, [("# gen", "# gen end")])
+    assert code == 0
+    assert line == "generated regions kept, text merged"
     assert ours.read_text() == text + "theirs\n"
 
 
