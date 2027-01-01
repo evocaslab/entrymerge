@@ -118,6 +118,29 @@ def test_plain_strings_without_space_after_colon_are_not_entries() -> None:
     assert merge(base, ours, theirs, SHAPE) is None
 
 
+def test_a_key_that_stands_twice_in_an_entry_is_never_merged_away() -> None:
+    # YAML loads a duplicate key without a word; merging key by key would keep only one of the two lines
+    base = doc("  - id: a\n    x: 1\n    y: 1\n")
+    ours = doc("  - id: a\n    x: 2\n    x: 3\n    y: 1\n")
+    theirs = doc("  - id: a\n    x: 1\n    y: 2\n")
+    result = merge(base, ours, theirs, SHAPE)
+    assert result is not None
+    assert result.conflicts == ["a"]
+    assert "    x: 2\n    x: 3\n" in result.text
+
+
+@pytest.mark.parametrize("ident", ["2026-13-45", r'"\q"', "[a"], ids=["no-such-date", "bad-escape", "unclosed"])
+def test_an_id_that_yaml_cannot_load_is_another_shape(ident: str) -> None:
+    text = doc(f"  - id: {ident}\n")
+    assert parse(text, SHAPE) is None
+    assert merge(text, text, text, SHAPE) is None
+
+
+def test_a_failed_git_merge_file_is_an_error_not_a_result() -> None:
+    with pytest.raises(OSError, match="binary"):  # git refuses to merge text that holds a zero byte
+        _ = merge_text("a\0\n", "b\0\n", "c\0\n")
+
+
 def test_the_list_and_key_are_configurable() -> None:
     shape = Shape("repos", "url")
     text = "repos:\n  - url: https://x/a.git\n    branch: main\n"
