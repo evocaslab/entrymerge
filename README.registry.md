@@ -101,3 +101,7 @@ line is reviewed by a person. The working rules are in
 ## License
 
 `MIT OR Apache-2.0`, see [LICENSE](https://github.com/evocaslab/entrymerge/blob/v0.2.0/LICENSE).
+
+## Needs
+
+What it takes to run and work on this repo: [docs/needs.md](https://github.com/evocaslab/entrymerge/blob/v0.2.0/docs/needs.md), generated from `needs.yaml`.
