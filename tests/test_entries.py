@@ -209,6 +209,28 @@ def test_merge_bytes_gives_clean_results_only() -> None:
     assert merge_bytes(base, ours, doc(edited(A, "main", "trunk"), B).encode(), SHAPE) is None
 
 
+def test_merge_bytes_returns_none_on_bytes_that_are_not_utf8() -> None:
+    text = doc(A).encode()
+    assert merge_bytes(b"\xff", text, text, SHAPE) is None
+    assert merge_bytes(text, b"\xff", text, SHAPE) is None
+
+
+@pytest.mark.parametrize("entry", ["  - id: a\n    tags: [unclosed\n", "  - id: a\n    date: 2026-02-30\n"])
+def test_an_entry_that_does_not_load_is_not_merged(entry: str) -> None:
+    assert parse(doc(entry), SHAPE) is not None
+    assert merge(doc(A), doc(entry), doc(A), SHAPE) is None
+    assert merge(doc(A), doc(A), doc(entry), SHAPE) is None
+
+
+def test_a_merged_text_that_does_not_load_falls_back_to_plain_git(tmp_path: Path) -> None:
+    sides = ("items:\n", "items:\n  - id: a\n", "items:\n    - id: b\n")
+    assert merge(*sides, SHAPE) is None
+    base, ours, theirs = (tmp_path / name for name in ("o", "a", "b"))
+    for file, text in zip((base, ours, theirs), sides, strict=True):
+        _ = file.write_text(text)
+    assert "plain merge" in run_driver(base, ours, theirs, SHAPE)[1]
+
+
 def test_driver_falls_back_to_a_plain_merge_for_other_shapes(tmp_path: Path) -> None:
     files = {name: tmp_path / name for name in ("o", "a", "b")}
     _ = files["o"].write_text("x:\n  - 1\n")
