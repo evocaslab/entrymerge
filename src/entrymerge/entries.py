@@ -30,6 +30,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TypeIs, cast
 
 import yaml
 
@@ -50,7 +51,7 @@ def _loaded_id(text: str) -> str | None:
     if _PLAIN_ID.fullmatch(text):
         return text
     try:
-        value = yaml.safe_load(text)
+        value = cast("object", yaml.safe_load(text))
     except (yaml.YAMLError, ValueError):
         return None
     return None if text.startswith(("|", ">")) or isinstance(value, (list, dict, set)) else str(value)
@@ -272,16 +273,24 @@ def _merge_layouts(base: Layout, ours: Layout, theirs: Layout, shape: Shape, mar
     return Merged("".join(out), conflicts)
 
 
+def _is_mapping(value: object) -> TypeIs[dict[object, object]]:
+    return isinstance(value, dict)
+
+
+def _is_list(value: object) -> TypeIs[list[object]]:
+    return isinstance(value, list)
+
+
 def _loads(text: str, shape: Shape) -> bool:
     """Return True when the text loads as YAML into a mapping that holds the list, no id twice."""
     try:
-        data = yaml.safe_load(text)
+        data = cast("object", yaml.safe_load(text))
     except (yaml.YAMLError, ValueError):  # ValueError: a date that does not exist
         return False
-    entries = data.get(shape.list_key) if isinstance(data, dict) else None
-    if not isinstance(entries, list):
+    entries = data.get(shape.list_key) if _is_mapping(data) else None
+    if not _is_list(entries):
         return False
-    ids = [str(entry.get(shape.id_key)) for entry in entries if isinstance(entry, dict)]
+    ids = [str(entry.get(shape.id_key)) for entry in entries if _is_mapping(entry)]
     return len(ids) == len(set(ids))
 
 

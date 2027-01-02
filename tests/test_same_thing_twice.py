@@ -133,5 +133,6 @@ def test_the_result_never_holds_an_id_twice(tmp_path: Path) -> None:
     # an id that goes on in the next line is not the text of its first line
     base = "items:\n  - id: a\n"
     code, text = drive(tmp_path, base, f"{base}  - id: b\n      c\n", f"{base}  - id: b c\n")
-    ids = [entry["id"] for entry in yaml.safe_load(text)["items"]] if code == 0 else []
+    loaded: dict[str, list[dict[str, str]]] = yaml.safe_load(text) if code == 0 else {"items": []}
+    ids = [entry["id"] for entry in loaded["items"]]
     assert len(ids) == len(set(ids))

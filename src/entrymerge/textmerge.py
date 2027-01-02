@@ -46,7 +46,7 @@ def merge_text(base: str, ours: str, theirs: str, marker_size: int = 7) -> tuple
     if ours == base:
         return theirs, True
     with tempfile.TemporaryDirectory(prefix="entrymerge-") as tmp:
-        names = []
+        names: list[str] = []
         for name, data in (("ours", ours), ("base", base), ("theirs", theirs)):
             file = Path(tmp) / name
             _ = file.write_bytes(data.encode("utf-8"))
