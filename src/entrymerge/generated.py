@@ -88,7 +88,7 @@ def join(
         out.append(line)
         inside = not inside and not _is_whole(line, regions) and any(start in line for start, _ in regions)
         if inside:
-            out.extend(next(rest, []))
+            out.extend(next(rest, list[str]()))
     return "".join(out)
 
 
